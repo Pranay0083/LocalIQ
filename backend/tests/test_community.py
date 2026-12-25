@@ -1,6 +1,5 @@
 """Community: feed, PII scrubbing, fact-claim proof requirement, votes."""
 import base64
-import pytest
 import requests
 from .conftest import BASE_URL
 

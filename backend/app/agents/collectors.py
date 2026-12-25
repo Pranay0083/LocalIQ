@@ -1,9 +1,7 @@
 """Collector agents. Each has a strict tool allow-list and returns typed,
 cited facts or an explicit no-data marker. Never prose, never an unsourced number."""
-import asyncio
 import logging
-from datetime import datetime, timedelta, timezone
-from typing import Optional
+from datetime import timedelta
 
 from ..db import db, utcnow
 from ..services import air as air_svc

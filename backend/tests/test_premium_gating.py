@@ -1,6 +1,4 @@
 """Compare and Recommend premium gating."""
-import requests
-import pytest
 from .conftest import BASE_URL
 
 

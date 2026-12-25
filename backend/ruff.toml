@@ -1,0 +1,6 @@
+# Lint rules for the backend: ruff's defaults (pyflakes plus the error-level pycodestyle checks).
+target-version = "py311"
+
+[lint]
+# E741 flags single-letter names like `l`; used deliberately in short comprehensions here.
+ignore = ["E741"]

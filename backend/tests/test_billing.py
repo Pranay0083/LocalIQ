@@ -1,5 +1,4 @@
 """Billing: plans, order, verify (bad signature)."""
-import requests
 from .conftest import BASE_URL
 
 

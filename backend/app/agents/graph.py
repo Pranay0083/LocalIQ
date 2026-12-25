@@ -1,12 +1,10 @@
 """LangGraph orchestration: Intake -> parallel Collectors -> Verifier -> Scorer
 -> Synthesizer -> Presenter. Heavy collection is cached per locality; only the
 personalisation pass runs per user."""
-import asyncio
 import json
 import logging
-import operator
 import time
-from typing import Annotated, Any, Optional, TypedDict
+from typing import Annotated, Optional, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
