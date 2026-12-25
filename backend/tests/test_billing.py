@@ -1,4 +1,6 @@
 """Billing: plans, order, verify (bad signature)."""
+import pytest
+
 from .conftest import BASE_URL
 
 
@@ -15,6 +17,7 @@ class TestBilling:
         assert by_key["pro_monthly"]["amount_paise"] == 49900
         assert by_key["pro_annual"]["amount_paise"] == 449900
 
+    @pytest.mark.needs_keys  # creates a real Razorpay test-mode order
     def test_order_creates_razorpay_order(self, buyer_session):
         r = buyer_session.post(f"{BASE_URL}/api/billing/order",
                                json={"plan": "pro_monthly"}, timeout=60)
@@ -29,6 +32,7 @@ class TestBilling:
                                json={"plan": "platinum_infinite"}, timeout=30)
         assert r.status_code == 400
 
+    @pytest.mark.needs_keys  # needs a Razorpay order to reference
     def test_verify_bad_signature(self, buyer_session):
         # First need an order id to reference
         order = buyer_session.post(f"{BASE_URL}/api/billing/order",
