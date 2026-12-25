@@ -1,0 +1,11 @@
+# Secrets never go into the image: compose passes them in at runtime via env_file.
+.env
+.env.*
+!.env.example
+
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/

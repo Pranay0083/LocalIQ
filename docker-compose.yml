@@ -1,11 +1,62 @@
+# One command for the whole stack:   docker compose up --build
+#   http://localhost:3000  frontend   ·   http://localhost:8001/api  backend   ·   mongo on 27017
+# Only the database, for running backend and frontend on the host:   docker compose up -d mongo
+#
+# Settings come from backend/.env (copy backend/.env.example). Set LOCALIQ_ENV_FILE to use an
+# env file kept somewhere else.
+
+x-backend: &backend
+  build: ./backend
+  env_file:
+    - ${LOCALIQ_ENV_FILE:-backend/.env}
+  environment:
+    # Inside the compose network the database is reached by its service name.
+    MONGO_URL: mongodb://mongo:27017
+
 services:
   mongo:
     image: mongo:7
-    container_name: localiq-mongo
     ports:
       - "27017:27017"
     volumes:
       - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # One-shot job: loads the committed 34-locality corpus on first run, then exits.
+  seed:
+    <<: *backend
+    command: ["python", "scripts/seed.py", "import", "--if-empty"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  backend:
+    <<: *backend
+    ports:
+      - "8001:8001"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        REACT_APP_BACKEND_URL: http://localhost:8001
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   mongo-data:
