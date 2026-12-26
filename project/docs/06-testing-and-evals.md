@@ -94,7 +94,7 @@ cd backend
 Tests that generate a report, call the LLM or create a Razorpay order carry the `needs_keys`
 marker (report fixtures are marked automatically in `tests/conftest.py`). CI
 (`.github/workflows/ci.yml`) runs the other 43 against a fresh MongoDB with `.env.example`, next to
-ruff, the 44 unit tests in `tests/unit/` (pure functions, no backend needed) and the golden evals.
+ruff, the 62 unit tests in `tests/unit/` (no backend, network or LLM needed) and the golden evals.
 
 | File | Tests | Covers |
 |---|---|---|

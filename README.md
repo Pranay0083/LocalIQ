@@ -22,7 +22,7 @@ docker compose up --build              # http://localhost:3000
 | Agents | intake → 4 parallel collectors → verifier → scorer → synthesiser → presenter |
 | Data | OpenStreetMap Overpass · OpenWeather AQI · Google News RSS + publisher pages · Wikipedia · Reddit |
 | LLMs | Groq (`gpt-oss-20b` / `gpt-oss-120b`) or any OpenAI-compatible API, switched by env |
-| Quality | 66 golden eval checks · 44 unit tests · 82 API tests · CI on every push |
+| Quality | 66 golden eval checks · 62 unit tests · 82 API tests · CI on every push |
 
 A full report page, top to bottom: [screenshot](project/screenshots/web/light/05-report.png).
 Architecture, data model, API reference, cost model and test strategy live in

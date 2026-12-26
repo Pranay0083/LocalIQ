@@ -73,7 +73,7 @@ Run from the repo root with MongoDB up, the backend on :8001 and the frontend on
 ```bash
 backend/.venv/bin/python backend/scripts/run_evals.py           # golden evals -> test_reports/evals_golden_<stamp>.json
 cp "$(ls -t test_reports/evals_golden_*.json | head -1)" project/reports/evals_golden_latest.json
-(cd backend && .venv/bin/python -m pytest tests -q)            # 82 API tests over HTTP + 44 unit tests; writes test data
+(cd backend && .venv/bin/python -m pytest tests -q)            # 82 API tests over HTTP + 62 unit tests; writes test data
 backend/.venv/bin/python project/scripts/collect_stats.py       # overwrites project/reports/app_stats.json
 backend/.venv/bin/python project/scripts/capture_screenshots.py # 56 screenshots; see 07 for the landing-page gap
 
