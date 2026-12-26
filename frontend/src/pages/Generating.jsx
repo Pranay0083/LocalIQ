@@ -100,7 +100,8 @@ export default function Generating() {
               const started = seen.has(key);
               const finished = doneAgents.has(key);
               const failed = trace.some((t) => t.agent === key && t.status === "failed");
-              const state = failed ? "Absent" : finished ? "Done" : started ? "Running" : "Waiting";
+              const skipped = trace.some((t) => t.agent === key && t.status === "skipped");
+              const state = failed ? "Absent" : skipped ? "Skipped" : finished ? "Done" : started ? "Running" : "Waiting";
               return (
                 <li
                   key={key}

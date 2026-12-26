@@ -1,6 +1,6 @@
 """Compare and Recommend premium gating."""
-import requests
 import pytest
+
 from .conftest import BASE_URL
 
 
@@ -21,6 +21,7 @@ class TestCompareGating:
 
 
 class TestRecommendGating:
+    @pytest.mark.needs_keys  # the free recommend run calls the LLM
     def test_recommend_second_run_gated_for_free_user(self, buyer_session):
         """Free user gets one free run then 402. If they've already used it, expect 402 immediately."""
         ent = buyer_session.get(f"{BASE_URL}/api/entitlement", timeout=30).json()

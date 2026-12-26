@@ -19,7 +19,7 @@ flowchart TB
         FE["frontend :3000<br/>corepack yarn start<br/>craco dev server"]
         BE["backend :8001<br/>uvicorn server:app<br/>FastAPI app in app/main.py"]
         subgraph compose["docker compose"]
-            MONGO[("MongoDB 7<br/>container localiq-mongo<br/>volume mongo-data<br/>14 collections")]
+            MONGO[("MongoDB 7<br/>compose service mongo<br/>volume mongo-data<br/>14 collections")]
         end
         SEED["backend/seed/corpus.json.gz<br/>34 dossiers + city_stats"]
     end
@@ -52,12 +52,21 @@ flowchart TB
 
 ## Running it
 
+Whole stack, one command (mongo, a one-shot `seed` job, backend, nginx-served frontend build):
+
 ```bash
-docker compose up -d                       # mongo:7, container localiq-mongo, volume mongo-data, port 27017
+cp backend/.env.example backend/.env       # add an LLM key (and optionally an OpenWeather key)
+docker compose up --build                  # http://localhost:3000, API on :8001
+```
+
+For development with hot reload, run only the database in Docker:
+
+```bash
+docker compose up -d mongo                 # mongo:7, volume mongo-data, port 27017
 
 cd backend
-python3.11 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+uv venv --python 3.11 && source .venv/bin/activate
+uv pip install -r requirements.txt
 cp .env.example .env                       # add an LLM key and an OpenWeather key
 python scripts/seed.py import              # load the shared corpus from seed/corpus.json.gz
 uvicorn server:app --port 8001

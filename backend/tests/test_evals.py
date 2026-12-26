@@ -1,5 +1,4 @@
 """Evals: 27-check golden-set regression."""
-import requests
 from .conftest import BASE_URL
 
 

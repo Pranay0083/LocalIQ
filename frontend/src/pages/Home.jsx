@@ -72,7 +72,10 @@ export default function Home() {
         <div>
           <h1 className="text-2xl font-semibold text-zinc-50">Which locality are you weighing up?</h1>
           <p className="mt-1 text-sm text-zinc-500">
-            {localities.length} Bengaluru localities · {warmCount} cached, so their reports open in seconds
+            {localities.length} Bengaluru localities ·{" "}
+            {warmCount > 0
+              ? `${warmCount} fully cached, so their reports open in seconds`
+              : "none fully cached yet, so a first report runs the full collection"}
           </p>
           <div className="relative mt-5">
             <MagnifyingGlass size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-600" />

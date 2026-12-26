@@ -1,14 +1,14 @@
 """Collector agents. Each has a strict tool allow-list and returns typed,
 cited facts or an explicit no-data marker. Never prose, never an unsourced number."""
-import asyncio
 import logging
-from datetime import datetime, timedelta, timezone
-from typing import Optional
+from datetime import timedelta
 
+from ..config import settings
 from ..db import db, utcnow
 from ..services import air as air_svc
 from ..services import geo as geo_svc
 from ..services.llm import chat_json, extract_json, web_research
+from ..services.redact import describe_error, redact
 
 logger = logging.getLogger("localiq.collect")
 
@@ -31,12 +31,20 @@ def fact(key, label, value, module, source_type, source_name, *, unit=None, sour
 
 
 # ---------------------------------------------------------------- Tier 1: air
+AIR_SKIPPED = "skipped: no OPENWEATHER_API_KEY configured"
+
+
 async def collect_air(loc: dict) -> dict:
+    if not settings.openweather_key:
+        # No key means a guaranteed 401: skip the call instead of making it.
+        return {"ok": False, "skipped": True, "facts": [], "raw": {}, "error": AIR_SKIPPED}
     try:
         data = await air_svc.fetch_air(loc["lat"], loc["lon"])
     except Exception as exc:
-        logger.warning("air collector failed: %s", exc)
-        return {"ok": False, "facts": [], "raw": {}, "error": str(exc)[:200]}
+        # str(exc) on an httpx error includes the request URL, and OpenWeather puts the key in it.
+        error = describe_error(exc, "OpenWeather")
+        logger.warning("air collector failed: %s", error)
+        return {"ok": False, "facts": [], "raw": {}, "error": error}
 
     src = ("OpenWeather Air Pollution API", "https://openweathermap.org/api/air-pollution")
     facts = [
@@ -77,8 +85,8 @@ async def collect_geo(loc: dict) -> dict:
     try:
         data = await geo_svc.fetch_geo(loc["lat"], loc["lon"])
     except Exception as exc:
-        logger.warning("geo collector failed: %s", exc)
-        return {"ok": False, "facts": [], "raw": {}, "error": str(exc)[:200]}
+        logger.warning("geo collector failed: %s", redact(exc))
+        return {"ok": False, "facts": [], "raw": {}, "error": redact(exc)[:200]}
 
     facts = []
     for cat, label, module in GEO_FACTS:

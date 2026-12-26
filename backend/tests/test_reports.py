@@ -1,6 +1,4 @@
 """Reports: existing report fetch, lens switcher, chat, and cached generation path."""
-import time
-import requests
 import pytest
 from .conftest import BASE_URL
 

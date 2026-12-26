@@ -1,6 +1,4 @@
 """Lens switcher (free, no credit spend) and grounded chat."""
-import time
-import requests
 import pytest
 from .conftest import BASE_URL, generate_report
 

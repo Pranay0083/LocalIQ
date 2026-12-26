@@ -20,6 +20,17 @@ def is_fresh(domain: str, collected_at: str) -> bool:
     return utcnow() - stamp < timedelta(hours=hours)
 
 
+# Layers whose collection takes real time (Overpass, web research). Air is one quick API call and
+# community is always read live, so neither decides whether a locality counts as cached.
+WARM_DOMAINS = ("geo", "safety", "civic", "infra", "chatter")
+
+
+def is_warm(dossier: dict) -> bool:
+    """True when every slow layer is cached and inside its freshness window."""
+    domains = (dossier or {}).get("domains") or {}
+    return all(is_fresh(d, (domains.get(d) or {}).get("collected_at", "")) for d in WARM_DOMAINS)
+
+
 async def get_dossier(slug: str) -> dict:
     doc = await db.dossiers.find_one({"locality_slug": slug}, {"_id": 0})
     return doc or {"locality_slug": slug, "domains": {}}

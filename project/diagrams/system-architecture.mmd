@@ -7,7 +7,7 @@ flowchart TB
         FE["frontend :3000<br/>corepack yarn start<br/>craco dev server"]
         BE["backend :8001<br/>uvicorn server:app<br/>FastAPI app in app/main.py"]
         subgraph compose["docker compose"]
-            MONGO[("MongoDB 7<br/>container localiq-mongo<br/>volume mongo-data<br/>14 collections")]
+            MONGO[("MongoDB 7<br/>compose service mongo<br/>volume mongo-data<br/>14 collections")]
         end
         SEED["backend/seed/corpus.json.gz<br/>34 dossiers + city_stats"]
     end

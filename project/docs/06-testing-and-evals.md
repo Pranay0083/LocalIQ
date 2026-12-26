@@ -88,7 +88,13 @@ and chat turns), so run it against a development database.
 cd backend
 .venv/bin/python -m pytest tests -q            # backend must be running on :8001
 .venv/bin/python -m pytest tests -q -n 0       # serially
+.venv/bin/python -m pytest tests -q -m "not needs_keys"   # only the tests that need no API keys
 ```
+
+Tests that generate a report, call the LLM or create a Razorpay order carry the `needs_keys`
+marker (report fixtures are marked automatically in `tests/conftest.py`). CI
+(`.github/workflows/ci.yml`) runs the other 43 against a fresh MongoDB with `.env.example`, next to
+ruff, the 62 unit tests in `tests/unit/` (no backend, network or LLM needed) and the golden evals.
 
 | File | Tests | Covers |
 |---|---|---|

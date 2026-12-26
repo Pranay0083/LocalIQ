@@ -47,6 +47,18 @@ def _login(email: str, password: str) -> requests.Session:
     return s
 
 
+# Fixtures that generate a report. Report generation calls the LLM (and live data sources), so every
+# test that uses one is marked needs_keys and skipped in CI, which runs without API keys.
+REPORT_FIXTURES = {"existing_pro_report_id", "isolated_report", "owned_report", "metered_report",
+                   "share_token"}
+
+
+def pytest_collection_modifyitems(items):
+    for item in items:
+        if REPORT_FIXTURES & set(getattr(item, "fixturenames", ())):
+            item.add_marker(pytest.mark.needs_keys)
+
+
 @pytest.fixture(scope="session")
 def base_url():
     return BASE_URL

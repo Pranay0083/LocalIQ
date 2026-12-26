@@ -1,12 +1,10 @@
 """LangGraph orchestration: Intake -> parallel Collectors -> Verifier -> Scorer
 -> Synthesizer -> Presenter. Heavy collection is cached per locality; only the
 personalisation pass runs per user."""
-import asyncio
 import json
 import logging
-import operator
 import time
-from typing import Annotated, Any, Optional, TypedDict
+from typing import Annotated, Optional, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
@@ -15,7 +13,8 @@ from ..db import db, utcnow
 from ..rubric import (BASELINE_WEIGHTS, MODULES, PERSONAS, composite, select_modules)
 from ..services.cache import get_dossier, save_domain, stale_domains
 from ..services.citystats import get_city_stats
-from ..services.llm import chat_json, ledger_snapshot, new_run_ledger
+from ..services.llm import chat_json, describe_model, ledger_snapshot, llm_configured, new_run_ledger
+from ..services.redact import redact
 from . import collectors as C
 from .presenter import present
 from .scorer import score_all
@@ -101,7 +100,8 @@ async def node_air(state: GState) -> dict:
     if _skip(state, "air"):
         return {}
     job_id = state.get("job_id")
-    await emit(job_id, "collector:air", "Querying OpenWeather Air Pollution API (live)")
+    if settings.openweather_key:  # without a key the collector skips, so don't claim a query
+        await emit(job_id, "collector:air", "Querying OpenWeather Air Pollution API (live)")
     result = await C.collect_air(state["locality"])
     if result["ok"]:
         await save_domain(state["locality"]["slug"], "air", result)
@@ -110,6 +110,10 @@ async def node_air(state: GState) -> dict:
                    f"({(result['raw'].get('band') or {}).get('band')}), "
                    f"{len(result['raw'].get('forecast', []))} forecast points", status="done")
         return {"domains": {"air": {**result, "collected_at": utcnow().isoformat()}}}
+    if result.get("skipped"):
+        await emit(job_id, "collector:air", "Skipped: no OPENWEATHER_API_KEY configured - air quality "
+                                            "will be shown as missing", status="skipped")
+        return {}
     await emit(job_id, "collector:air", f"No data: {result.get('error')}", status="failed")
     return {}
 
@@ -152,7 +156,7 @@ async def node_web(state: GState) -> dict:
             result = await WEB_FNS[domain](state["locality"])
         except Exception as exc:
             logger.exception("web collector %s failed", domain)
-            result = {"ok": False, "facts": [], "raw": {"error": str(exc)[:200]}, "urls": []}
+            result = {"ok": False, "facts": [], "raw": {"error": redact(exc)[:200]}, "urls": []}
         if result.get("ok"):
             await save_domain(state["locality"]["slug"], domain, result)
             await emit(job_id, f"collector:{domain}",
@@ -342,7 +346,7 @@ async def run_report(locality: dict, persona_key: str, profile: dict, overrides:
         "web_searches": spent["searches"],
         "llm_calls": spent["calls"],
         "est_cost_usd": spent["est_cost_usd"],
-        "model": ", ".join(spent["models"]) or "none \u2014 served from cache",
+        "model": describe_model(spent["models"], llm_configured()),
     }
     domains = state.get("domains") or {}
     sources = []

@@ -1,5 +1,6 @@
 """Iteration 7 tests: shareable contribution links + chat suggestions + golden evals + regression."""
 import time
+import pytest
 import requests
 
 INDIRANAGAR_SLUG = "indiranagar"
@@ -28,6 +29,7 @@ class TestContributeLinksOwner:
                              json={"locality_slug": "no-such-hood"}, timeout=15)
         assert r.status_code == 404
 
+    @pytest.mark.needs_keys  # lists the link minted for a report by test_mint_link_idempotent
     def test_my_links_lists(self, pro_session, base_url):
         r = pro_session.get(f"{base_url}/api/contribute/links", timeout=15)
         assert r.status_code == 200
