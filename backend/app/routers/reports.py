@@ -17,6 +17,7 @@ from ..rubric import (BASELINE_WEIGHTS, FRESHNESS_POLICY, MODULES, PERSONAS, RUB
                       SOURCE_TYPES, select_modules)
 from ..security import get_current_user
 from ..services.llm import ledger_snapshot
+from ..services.redact import redact
 
 logger = logging.getLogger("localiq.api")
 router = APIRouter(prefix="/api", tags=["core"])
@@ -114,7 +115,7 @@ async def _execute_job(job_id: str, user_id: str, loc: dict, persona_key: str, p
     except Exception as exc:
         logger.exception("report job failed")
         await db.jobs.update_one({"job_id": job_id}, {"$set": {
-            "status": "failed", "error": str(exc)[:400], "finished_at": utcnow().isoformat()}})
+            "status": "failed", "error": redact(exc)[:400], "finished_at": utcnow().isoformat()}})
 
 
 @router.post("/reports/generate")
@@ -281,7 +282,7 @@ async def report_chat_stream(report_id: str, payload: ChatIn,
                     meta = data
         except Exception as exc:
             logger.exception("chat stream failed")
-            yield f"data: {json.dumps({'type': 'error', 'detail': str(exc)[:200]})}\n\n"
+            yield f"data: {json.dumps({'type': 'error', 'detail': redact(exc)[:200]})}\n\n"
 
         meta["answer"] = meta["answer"] or partial.strip()
         if meta["answer"]:

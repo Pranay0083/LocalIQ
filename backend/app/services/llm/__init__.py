@@ -20,6 +20,23 @@ from .ledger import PRICING, ledger_snapshot, new_run_ledger  # noqa: F401  (re-
 logger = logging.getLogger("localiq.llm")
 
 
+def llm_configured() -> bool:
+    """True when at least one provider on the active route has a key (or is a local server)."""
+    if settings.llm_provider == "openai":
+        return compat_provider.configured()
+    return groq_provider.configured() or compat_provider.configured()
+
+
+def describe_model(models: list, configured: bool) -> str:
+    """The run-cost 'model' label. A run never hits a cache (cached reports are returned without
+    running), so zero metered calls means the LLM was missing or every call failed."""
+    if models:
+        return ", ".join(models)
+    if not configured:
+        return "none (no LLM key configured)"
+    return "none (every LLM call failed this run)"
+
+
 def extract_json(text: str):
     """The first JSON object or array in a reply, fenced or not."""
     if not text:

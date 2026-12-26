@@ -10,6 +10,7 @@ from pydantic import BaseModel
 from ..config import settings
 from ..db import db, utcnow
 from ..security import get_current_user
+from ..services.redact import redact
 
 logger = logging.getLogger("localiq.billing")
 router = APIRouter(prefix="/api/billing", tags=["billing"])
@@ -59,7 +60,7 @@ async def create_order(payload: OrderIn, user: dict = Depends(get_current_user))
                                      "notes": {"plan": plan["key"], "user_id": user["id"]}})
     except Exception as exc:
         logger.exception("razorpay order failed")
-        raise HTTPException(status_code=502, detail=f"Payment gateway error: {str(exc)[:160]}")
+        raise HTTPException(status_code=502, detail=f"Payment gateway error: {redact(exc)[:160]}")
     await db.orders.insert_one({"razorpay_order_id": order["id"], "user_id": user["id"],
                                 "plan": plan["key"], "amount": plan["amount_paise"],
                                 "status": "created", "created_at": utcnow().isoformat()})

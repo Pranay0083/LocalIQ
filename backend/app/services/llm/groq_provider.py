@@ -8,16 +8,25 @@ from typing import AsyncIterator, Optional
 from groq import APIStatusError, AsyncGroq
 
 from ...config import settings
+from ..redact import redact
 from .ledger import record
 
 logger = logging.getLogger("localiq.llm")
 
 _client = AsyncGroq(api_key=settings.groq_api_key or "unset")
+NOT_CONFIGURED = "GROQ_API_KEY is not set"
+
+
+def configured() -> bool:
+    return bool(settings.groq_api_key)
 
 
 async def chat(system: str, prompt: str, max_tokens: int, model: Optional[str] = None,
                temperature: float = 0.2, json_mode: bool = False) -> tuple[Optional[str], Exception | None]:
     """Up to three attempts. Returns (content, last_error); content is None when every attempt failed."""
+    if not configured():
+        # Without a key every attempt is a guaranteed 401; skip the network round trips.
+        return None, RuntimeError(NOT_CONFIGURED)
     kwargs = {
         "model": model or settings.model_fast,
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
@@ -53,6 +62,8 @@ async def chat(system: str, prompt: str, max_tokens: int, model: Optional[str] =
 
 async def stream(system: str, prompt: str, max_tokens: int, model: Optional[str] = None,
                  temperature: float = 0.3) -> AsyncIterator[str]:
+    if not configured():
+        raise RuntimeError(NOT_CONFIGURED)
     groq_model = model or settings.model_fast
     # Groq reports usage on the final chunk under x_groq; its SDK has no stream_options.
     response = await _client.chat.completions.create(
@@ -73,6 +84,8 @@ async def stream(system: str, prompt: str, max_tokens: int, model: Optional[str]
 async def web_search(instruction: str, system: str, max_tokens: int = 1600) -> dict:
     """One call with the built-in browser_search tool.
     Returns the model's text plus the URLs it actually opened."""
+    if not configured():
+        return {"ok": False, "error": NOT_CONFIGURED, "text": "", "urls": [], "queries": []}
     last_error = None
     resp = None
     for attempt in range(2):
@@ -98,8 +111,8 @@ async def web_search(instruction: str, system: str, max_tokens: int = 1600) -> d
             last_error = exc
             await asyncio.sleep(2)
     if resp is None:
-        logger.warning("web_research failed: %s", last_error)
-        return {"ok": False, "error": str(last_error)[:300], "text": "", "urls": [], "queries": []}
+        logger.warning("web_research failed: %s", redact(last_error))
+        return {"ok": False, "error": redact(last_error)[:300], "text": "", "urls": [], "queries": []}
 
     message = resp.choices[0].message
     executed = getattr(message, "executed_tools", None) or []

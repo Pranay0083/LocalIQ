@@ -55,6 +55,8 @@ async def chat(system: str, prompt: str, max_tokens: int, model: Optional[str] =
 
 async def stream(system: str, prompt: str, max_tokens: int, model: Optional[str] = None,
                  temperature: float = 0.3) -> AsyncIterator[str]:
+    if not configured():
+        raise RuntimeError("OPENAI_API_KEY is not set")
     compat_model = model_for(model)
     response = await _client.chat.completions.create(
         model=compat_model,
