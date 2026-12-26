@@ -251,7 +251,7 @@ into the dossier.
 **Seed file.** `scripts/seed.py export` writes `dossiers` and `city_stats` (nothing else) to
 `backend/seed/corpus.json.gz`; `import` upserts them by `locality_slug` and `key` and never
 deletes. The committed file holds 34 dossiers with a `geo` layer each and one `city_stats`
-document. Imported layers keep their original `collected_at` (2026-11-06 for these), so they count
+document. Imported layers keep their original `collected_at` (2026-12-26 for these), so they count
 as fresh until the 30-day geo TTL runs out. There are no air or research layers in the file; on a
 fresh install those are collected on first use or by `warm.py`.
 

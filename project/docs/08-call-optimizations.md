@@ -18,7 +18,7 @@ than it is.
 | 1.7 | **Chat suggestions built in the browser** from the report's own cards | `frontend/src/components/report/ChatPanel.jsx`, `buildSuggestions()` | 0 calls |
 | 1.8 | **Landing-page lens in the browser.** Re-weights a fixed snapshot with the same formula as `rubric.composite()` | `frontend/src/pages/landing/Landing.jsx`, `composite()`; `lens-snapshot.json` | 0 requests, 0 calls |
 | 1.9 | **Golden evals without an LLM.** All 66 checks are arithmetic and contract checks | `evals/runner.py`, `run_golden()` | the eval suite costs nothing to run |
-| 1.10 | **Corpus prepared ahead of time.** `warm.py` fills layers offline; `seed.py import` loads the committed geo layers and city stats | `scripts/warm.py`, `warm_free()` and `warm_web()`; `scripts/seed.py`, `import_corpus()` | imported layers keep their original `collected_at` (2026-11-06 for the committed geo layers), so a fresh install needs no Overpass call until those layers pass the 30-day geo TTL |
+| 1.10 | **Corpus prepared ahead of time.** `warm.py` fills layers offline; `seed.py import` loads the committed geo layers and city stats | `scripts/warm.py`, `warm_free()` and `warm_web()`; `scripts/seed.py`, `import_corpus()` | imported layers keep their original `collected_at` (2026-12-26 for the committed geo layers), so a fresh install needs no Overpass call until those layers pass the 30-day geo TTL |
 | 1.11 | **City percentiles computed once.** Stored in `city_stats` and cached in process | `services/citystats.py`, `compute_city_stats()` and `get_city_stats()` (6-hour cache) | presenters do not re-score 34 localities per report |
 
 **Lens switching, precisely.** `POST /api/reports/{id}/lens` (`routers/reports.py`,

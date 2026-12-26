@@ -132,11 +132,12 @@ request; on that tier the oversized calls fall through to the OpenAI-compatible 
 
 The locality corpus (OSM geometry, air quality and web-research layers per locality) is cached in
 MongoDB and shared by every user, so a warm report costs one synthesiser call. The committed seed
-file holds the OSM layer for all 34 localities, collected on 2026-11-06 and fresh for 30 days; air and
+file holds the OSM layer for all 34 localities, collected on 2026-12-26 and fresh for 30 days; air and
 web layers are collected once keys are set.
 
 ```bash
 python scripts/warm.py geo        # free layers (OSM + AQI) for all 34 localities
+python scripts/warm.py geo --delay 8   # same, one at a time with backoff (how the seed is refreshed)
 python scripts/warm.py web 6      # web-research layers for the first 6 localities
 python scripts/seed.py export     # snapshot the corpus to backend/seed/corpus.json.gz
 ```
