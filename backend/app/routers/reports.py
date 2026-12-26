@@ -16,6 +16,7 @@ from ..localities import BANGALORE, BY_SLUG, find_locality, search_localities
 from ..rubric import (BASELINE_WEIGHTS, FRESHNESS_POLICY, MODULES, PERSONAS, RUBRIC_DOC,
                       SOURCE_TYPES, select_modules)
 from ..security import get_current_user
+from ..services.cache import WARM_DOMAINS, is_warm
 from ..services.llm import ledger_snapshot
 from ..services.redact import redact
 
@@ -52,7 +53,9 @@ async def spend_report_credit(user: dict):
 @router.get("/localities")
 async def list_localities(q: str = "", limit: int = 40):
     results = search_localities(q, limit) if q else BANGALORE[:limit]
-    warm = {d["locality_slug"] async for d in db.dossiers.find({}, {"locality_slug": 1})}
+    # warm = every slow layer is cached and still fresh, so a report skips straight to scoring.
+    stamps = {"locality_slug": 1, **{f"domains.{d}.collected_at": 1 for d in WARM_DOMAINS}}
+    warm = {d["locality_slug"] async for d in db.dossiers.find({}, stamps) if is_warm(d)}
     return [{**loc, "warm": loc["slug"] in warm} for loc in results]
 
 
